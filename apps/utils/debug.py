@@ -1,9 +1,7 @@
 from apps.models import Client
 
 def get_negative_balance_clients():
-    """
-    Manfiy balansli clientlarni qaytaradi
-    """
+
     clients = Client.objects.filter(balance__lt=0)
     return [
         {

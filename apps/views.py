@@ -10,7 +10,6 @@ from apps.service.bonuses import add_bonus_to_all_clients
 from apps.utils.debug import get_negative_balance_clients
 from apps.service.payments import add_payment  # agar alohida payment function ishlatsa
 
-# Swagger schema for payment
 payment_param = openapi.Schema(
     type=openapi.TYPE_OBJECT,
     properties={
@@ -20,9 +19,7 @@ payment_param = openapi.Schema(
     required=['client_id', 'amount']
 )
 
-# -----------------------------
-# ADD PAYMENT
-# -----------------------------
+
 class AddPaymentAPIView(APIView):
     @swagger_auto_schema(request_body=payment_param)
     def post(self, request):
@@ -42,14 +39,13 @@ class AddPaymentAPIView(APIView):
             "count": clients.count(),
             "clients": list(clients)
         })
-# -----------------------------
-# ADD BONUS
-# -----------------------------
+
+
+
 class AddBonusAPIView(APIView):
     @swagger_auto_schema(operation_description="Add 1000 bonus to all clients")
     def post(self, request):
         add_bonus_to_all_clients()
-        # Yangilangan balans bilan qaytarish
         clients = Client.objects.all().values("id", "full_name", "balance")
         return Response({
             "status": "bonus added",
@@ -65,13 +61,10 @@ class AddBonusAPIView(APIView):
         })
 
 
-# -----------------------------
-# NEGATIVE BALANCE CLIENTS
-# -----------------------------
+
 class NegativeBalanceClientsAPIView(APIView):
     @swagger_auto_schema(operation_description="Get all clients with negative balance via GET")
     def get(self, request):
-        # GET orqali manfiy clientlar
         clients = Client.objects.filter(balance__lt=0)
         data = [
             {"id": c.id, "full_name": c.full_name, "balance": float(c.balance)}
@@ -82,7 +75,6 @@ class NegativeBalanceClientsAPIView(APIView):
             "negative_clients": data
         })
 
-    # Bu yerga POST methodni qo'shamiz
     @swagger_auto_schema(
         operation_description="Get clients with negative balance via POST",
         request_body=openapi.Schema(
@@ -96,7 +88,6 @@ class NegativeBalanceClientsAPIView(APIView):
         )
     )
     def post(self, request):
-        # POST orqali min_balance parametrini olish
         min_balance = request.data.get('min_balance', 0)
         clients = Client.objects.filter(balance__lt=min_balance)
         data = [
